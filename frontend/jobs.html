@@ -7,7 +7,8 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>CareerTrack - Job Tracker</title>
+    <meta name="description" content="Track and manage your job applications with CareerTrack.">
+    <title>Job Tracker | CareerTrack</title>
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +20,8 @@
 
     <!-- Job Tracker CSS -->
     <link rel="stylesheet" href="css/jobs.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/tracker-pages.css">
 </head>
 
 <body>
@@ -50,27 +53,27 @@
 
         <nav class="sidebar-nav">
 
-            <a href="dashboard.html">
+            <a href="dashboard.html" aria-label="Dashboard">
                 📊
                 <span>Dashboard</span>
             </a>
 
-            <a href="dsa.html">
+            <a href="dsa.html" aria-label="DSA Tracker">
                 🧠
                 <span>DSA Tracker</span>
             </a>
 
-            <a href="jobs.html" class="active">
+            <a href="jobs.html" class="active" aria-current="page" aria-label="Job Tracker">
                 💼
                 <span>Job Tracker</span>
             </a>
 
-            <a href="skills.html">
+            <a href="skills.html" aria-label="Skills">
                 🛠️
                 <span>Skills</span>
             </a>
 
-            <a href="study.html">
+            <a href="study.html" aria-label="Study Planner">
                 📚
                 <span>Study Planner</span>
             </a>
@@ -82,7 +85,7 @@
 
         <div class="sidebar-bottom">
 
-            <a href="login.html" class="logout">
+            <a href="login.html" class="logout" aria-label="Logout">
                 🚪
                 <span>Logout</span>
             </a>
@@ -169,12 +172,11 @@
                     </span>
 
                     <h1>
-                        Keep your applications organized 💼
+                        Your career pipeline, <span>organized.</span>
                     </h1>
 
                     <p>
-                        Track every application and stay prepared
-                        for your next opportunity.
+                        Stay on top of every application, interview, and offer from one clear workspace.
                     </p>
 
                 </div>
@@ -182,9 +184,11 @@
 
                 <button
                     class="add-btn"
-                    id="openModal">
+                    id="openModal"
+                    type="button"
+                    aria-haspopup="dialog">
 
-                    <span>+</span>
+                    <span aria-hidden="true">＋</span>
                     Add Application
 
                 </button>
@@ -324,10 +328,14 @@
 
                     <!-- Search -->
 
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="🔎 Search company or role...">
+                    <label class="search-field" for="searchInput">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Search company or role..."
+                            autocomplete="off">
+                    </label>
 
                 </div>
 
@@ -341,7 +349,9 @@
 
                     <button
                         class="filter active"
-                        data-filter="All">
+                        data-filter="All"
+                        type="button"
+                        aria-pressed="true">
 
                         All
 
@@ -350,7 +360,9 @@
 
                     <button
                         class="filter"
-                        data-filter="Applied">
+                        data-filter="Applied"
+                        type="button"
+                        aria-pressed="false">
 
                         Applied
 
@@ -359,7 +371,9 @@
 
                     <button
                         class="filter"
-                        data-filter="Interview">
+                        data-filter="Interview"
+                        type="button"
+                        aria-pressed="false">
 
                         Interview
 
@@ -368,7 +382,9 @@
 
                     <button
                         class="filter"
-                        data-filter="Selected">
+                        data-filter="Selected"
+                        type="button"
+                        aria-pressed="false">
 
                         Selected
 
@@ -377,7 +393,9 @@
 
                     <button
                         class="filter"
-                        data-filter="Rejected">
+                        data-filter="Rejected"
+                        type="button"
+                        aria-pressed="false">
 
                         Rejected
 
@@ -414,7 +432,7 @@
                     </span>
 
                     <span>
-                        Action
+                        Actions
                     </span>
 
                 </div>
@@ -445,7 +463,11 @@
 
     <div
         class="modal"
-        id="modal">
+        id="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="jobModalTitle"
+        aria-hidden="true">
 
 
         <div class="modal-box">
@@ -455,7 +477,9 @@
 
             <button
                 class="close-btn"
-                id="closeModal">
+                id="closeModal"
+                type="button"
+                aria-label="Close add application dialog">
 
                 ×
 
@@ -464,7 +488,7 @@
 
             <!-- Modal Heading -->
 
-            <h2>
+            <h2 id="jobModalTitle">
                 Add Job Application
             </h2>
 
@@ -568,7 +592,8 @@
 
                 <button
                     type="submit"
-                    class="save-btn">
+                    class="save-btn"
+                    id="saveApplicationButton">
 
                     Add Application
 
@@ -591,6 +616,7 @@
 
     <!-- Job Tracker functionality -->
     <script src="js/jobs.js"></script>
+    <script src="js/shared-ui.js"></script>
 
 </body>
 

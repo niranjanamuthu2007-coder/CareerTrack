@@ -54,6 +54,7 @@ if (
 // ================= APPLICATION DATA =================
 
 let applications = [];
+let editingApplicationId = null;
 
 
 // ================= ELEMENTS =================
@@ -211,15 +212,15 @@ function displayApplications() {
 
         element.innerHTML = `
             <div class="company-name">
-                ${application.company}
+                ${escapeHtml(application.company)}
             </div>
 
             <div class="position">
-                ${application.position}
+                ${escapeHtml(application.position)}
             </div>
 
             <div class="location">
-                📍 ${application.location || "Not specified"}
+                📍 ${escapeHtml(application.location || "Not specified")}
             </div>
 
             <div class="date">
@@ -227,20 +228,46 @@ function displayApplications() {
             </div>
 
             <span class="status ${application.status}">
-                ${application.status}
+                ${escapeHtml(application.status)}
             </span>
 
-            <button
-                class="delete-btn"
-                onclick="deleteApplication(${application.id})">
-                🗑️
-            </button>
+            <div class="row-actions">
+                <button
+                    type="button"
+                    class="edit-btn"
+                    aria-label="Edit ${escapeHtml(application.company)} application"
+                    onclick="editApplication(${application.id})">
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    class="delete-btn"
+                    aria-label="Delete ${escapeHtml(application.company)} application"
+                    onclick="deleteApplication(${application.id})">
+                    Delete
+                </button>
+            </div>
         `;
 
 
         applicationList.appendChild(element);
 
     });
+}
+
+
+// ================= ESCAPE USER DATA =================
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
 }
 
 
@@ -351,6 +378,13 @@ filters.forEach(filter => {
                 "active"
             );
 
+            filters.forEach(item => {
+                item.setAttribute(
+                    "aria-pressed",
+                    String(item === filter)
+                );
+            });
+
 
             currentFilter =
                 filter.dataset.filter;
@@ -375,12 +409,31 @@ const openModal =
 const closeModal =
     document.getElementById("closeModal");
 
+const jobModalTitle =
+    document.getElementById("jobModalTitle");
+
+const saveApplicationButton =
+    document.getElementById("saveApplicationButton");
+
+
+function resetApplicationModal() {
+
+    editingApplicationId = null;
+    jobForm.reset();
+    jobModalTitle.textContent = "Add Job Application";
+    saveApplicationButton.textContent = "Add Application";
+
+}
+
 
 openModal.addEventListener(
     "click",
     () => {
 
+        resetApplicationModal();
         modal.classList.add("show");
+        modal.setAttribute("aria-hidden", "false");
+        document.getElementById("company").focus();
 
     }
 );
@@ -391,6 +444,8 @@ closeModal.addEventListener(
     () => {
 
         modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+        resetApplicationModal();
 
     }
 );
@@ -403,6 +458,8 @@ modal.addEventListener(
         if (event.target === modal) {
 
             modal.classList.remove("show");
+            modal.setAttribute("aria-hidden", "true");
+            resetApplicationModal();
 
         }
 
@@ -416,12 +473,54 @@ const jobForm =
     document.getElementById("jobForm");
 
 
+// ================= EDIT APPLICATION =================
+
+function editApplication(id) {
+
+    const application =
+        applications.find(
+            item => item.id === id
+        );
+
+    if (!application) {
+        return;
+    }
+
+    editingApplicationId = id;
+
+    document.getElementById("company").value =
+        application.company;
+
+    document.getElementById("position").value =
+        application.position;
+
+    document.getElementById("location").value =
+        application.location || "";
+
+    document.getElementById("applicationDate").value =
+        application.applicationDate;
+
+    document.getElementById("status").value =
+        application.status;
+
+    jobModalTitle.textContent =
+        "Edit Job Application";
+
+    saveApplicationButton.textContent =
+        "Save Changes";
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    document.getElementById("company").focus();
+
+}
+
+
 jobForm.addEventListener(
     "submit",
     async event => {
 
         event.preventDefault();
-
 
         const company =
             document
@@ -471,24 +570,39 @@ jobForm.addEventListener(
         }
 
 
+        const wasEditing =
+            editingApplicationId !== null;
+
+
         // Object sent to Spring Boot
-        const newApplication = {
-    userId: currentUser.id,
-    company: company,
-    position: position,
-    location: location,
-    applicationDate: applicationDate,
-    status: status
-};
+        const applicationData = {
+            userId: currentUser.id,
+            company: company,
+            position: position,
+            location: location,
+            applicationDate: applicationDate,
+            status: status
+        };
 
 
         try {
 
+            saveApplicationButton.disabled = true;
+            saveApplicationButton.textContent =
+                wasEditing
+                    ? "Saving..."
+                    : "Adding...";
+
             const response =
                 await fetch(
-                    API_URL,
+                    wasEditing
+                        ? `${API_URL}/${editingApplicationId}`
+                        : API_URL,
                     {
-                        method: "POST",
+                        method:
+                            wasEditing
+                                ? "PUT"
+                                : "POST",
 
                         headers: {
                             "Content-Type":
@@ -497,7 +611,7 @@ jobForm.addEventListener(
 
                         body:
                             JSON.stringify(
-                                newApplication
+                                applicationData
                             )
                     }
                 );
@@ -506,7 +620,9 @@ jobForm.addEventListener(
             if (!response.ok) {
 
                 throw new Error(
-                    "Failed to create application"
+                    wasEditing
+                        ? "Failed to update application"
+                        : "Failed to create application"
                 );
             }
 
@@ -516,25 +632,41 @@ jobForm.addEventListener(
                 await response.json();
 
 
-            // Add database record to UI
-            applications.push(
-                savedApplication
-            );
+            if (wasEditing) {
+
+                applications =
+                    applications.map(
+                        application =>
+                            application.id === editingApplicationId
+                                ? savedApplication
+                                : application
+                    );
+
+            } else {
+
+                applications.push(
+                    savedApplication
+                );
+
+            }
 
 
             updateStats();
             displayApplications();
 
 
-            jobForm.reset();
+            resetApplicationModal();
 
             modal.classList.remove(
                 "show"
             );
+            modal.setAttribute("aria-hidden", "true");
 
 
             console.log(
-                "Application saved to PostgreSQL successfully!"
+                wasEditing
+                    ? "Application updated successfully!"
+                    : "Application saved successfully!"
             );
 
 
@@ -548,6 +680,14 @@ jobForm.addEventListener(
             alert(
                 "Unable to save application. Please make sure the backend is running."
             );
+
+        } finally {
+
+            saveApplicationButton.disabled = false;
+            saveApplicationButton.textContent =
+                wasEditing
+                    ? "Save Changes"
+                    : "Add Application";
 
         }
 

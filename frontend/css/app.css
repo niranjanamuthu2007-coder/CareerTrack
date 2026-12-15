@@ -1,0 +1,264 @@
+/* Shared professional dashboard shell */
+:root {
+    --app-bg: #f4f7fb;
+    --app-surface: #ffffff;
+    --app-border: #e6edf5;
+    --app-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+}
+
+body {
+    background: var(--app-bg);
+}
+
+.sidebar {
+    box-shadow: 12px 0 35px rgba(15, 23, 42, 0.04);
+}
+
+.sidebar nav a,
+.sidebar-nav .nav-item {
+    min-height: 46px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar nav a:hover,
+.sidebar-nav .nav-item:hover {
+    transform: translateX(3px);
+}
+
+.topbar,
+.topbar .topbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+}
+
+.content,
+.dashboard-container {
+    max-width: 1500px;
+}
+
+.card,
+.stat-card,
+.dashboard-card,
+.page-header,
+.welcome-section,
+.date-card,
+.progress-card,
+.overall-card,
+.tasks-card {
+    border: 1px solid var(--app-border);
+    box-shadow: var(--app-shadow);
+}
+
+.card,
+.stat-card,
+.dashboard-card,
+.date-card {
+    background: var(--app-surface);
+}
+
+.add-btn,
+.save-btn,
+.status-btn,
+.edit-btn,
+.delete-btn,
+.filter,
+.close-btn,
+.notification-btn,
+.more-btn,
+.mobile-menu,
+.app-menu-toggle {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.add-btn:hover,
+.save-btn:hover,
+.status-btn:hover,
+.edit-btn:hover,
+.delete-btn:hover,
+.filter:hover,
+.notification-btn:hover,
+.more-btn:hover,
+.mobile-menu:hover,
+.app-menu-toggle:hover {
+    transform: translateY(-2px);
+}
+
+.add-btn:focus-visible,
+.save-btn:focus-visible,
+.status-btn:focus-visible,
+.edit-btn:focus-visible,
+.delete-btn:focus-visible,
+.filter:focus-visible,
+.close-btn:focus-visible,
+.notification-btn:focus-visible,
+.more-btn:focus-visible,
+.mobile-menu:focus-visible,
+.app-menu-toggle:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.22);
+    outline-offset: 2px;
+}
+
+.modal {
+    backdrop-filter: blur(8px);
+}
+
+.modal-box {
+    border: 1px solid var(--app-border);
+    box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
+}
+
+.empty {
+    min-height: 130px;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px dashed #cad5e2;
+    border-radius: 14px;
+}
+
+.app-menu-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-dark);
+    font-size: 22px;
+}
+
+.app-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    visibility: hidden;
+    opacity: 0;
+    background: rgba(15, 23, 42, 0.42);
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.app-sidebar-overlay.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.app-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 3000;
+    max-width: min(360px, calc(100vw - 48px));
+    padding: 14px 18px;
+    border: 1px solid #d8e5f4;
+    border-radius: 12px;
+    background: #102a43;
+    color: #fff;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.app-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 850px) {
+    .app-menu-toggle {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 auto;
+    }
+
+    .sidebar {
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main,
+    .main-content {
+        margin-left: 0;
+    }
+
+    .topbar {
+        gap: 14px;
+        padding: 14px 20px;
+    }
+
+    .topbar-left {
+        flex: 1;
+    }
+
+    .content,
+    .dashboard-container {
+        padding: 24px 20px 40px;
+    }
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        align-items: center;
+    }
+
+    .topbar p,
+    .profile-info small,
+    .profile-info span,
+    .page-label {
+        display: none;
+    }
+
+    .topbar h2 {
+        font-size: 18px;
+    }
+
+    .profile {
+        gap: 8px;
+    }
+
+    .page-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .page-header .add-btn {
+        width: 100%;
+    }
+
+    .filter-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .filter-header input {
+        width: 100%;
+    }
+
+    .filters {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+    }
+
+    .filter {
+        flex: 0 0 auto;
+    }
+
+    .modal-box {
+        width: calc(100% - 24px);
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+    }
+}

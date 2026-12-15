@@ -1,780 +1,261 @@
-// =====================================================
-// CAREERTRACK
-// SKILLS TRACKER
-// =====================================================
-
 const storedUser = localStorage.getItem("careerTrackUser");
-
 let currentUser = null;
 
-if (storedUser) {
-    try {
-        currentUser = JSON.parse(storedUser);
-    } catch (error) {
-        console.error("Invalid user session.");
-        localStorage.removeItem("careerTrackUser");
-    }
+try {
+    currentUser = storedUser ? JSON.parse(storedUser) : null;
+} catch (error) {
+    console.error("Invalid user session.", error);
+    localStorage.removeItem("careerTrackUser");
 }
 
 if (!currentUser) {
     window.location.href = "login.html";
+    throw new Error("Authentication required.");
 }
 
-
-// ================= USER STORAGE =================
-
-const skillsStorageKey =
-    "careerTrackSkills_" + currentUser.id;
-
-
-// ================= DEFAULT SKILLS =================
-
+const storageKey = `careerTrackSkills_${currentUser.id}`;
 const defaultSkills = [
-    {
-        id: 1,
-        name: "Java",
-        category: "Programming",
-        progress: 85
-    },
-    {
-        id: 2,
-        name: "Python",
-        category: "Programming",
-        progress: 70
-    },
-    {
-        id: 3,
-        name: "C++",
-        category: "Programming",
-        progress: 65
-    },
-    {
-        id: 4,
-        name: "SQL",
-        category: "Database",
-        progress: 75
-    },
-    {
-        id: 5,
-        name: "HTML/CSS/JS",
-        category: "Web Development",
-        progress: 80
-    },
-    {
-        id: 6,
-        name: "DSA",
-        category: "Programming",
-        progress: 72
-    },
-    {
-        id: 7,
-        name: "Git & GitHub",
-        category: "Tools",
-        progress: 65
-    },
-    {
-        id: 8,
-        name: "Spring Boot",
-        category: "Programming",
-        progress: 40
-    }
+    { id: 1, name: "Java", category: "Programming", progress: 85 },
+    { id: 2, name: "Python", category: "Programming", progress: 70 },
+    { id: 3, name: "C++", category: "Programming", progress: 65 },
+    { id: 4, name: "SQL", category: "Database", progress: 75 },
+    { id: 5, name: "HTML/CSS/JS", category: "Web Development", progress: 80 },
+    { id: 6, name: "DSA", category: "Programming", progress: 72 },
+    { id: 7, name: "Git & GitHub", category: "Tools", progress: 65 },
+    { id: 8, name: "Spring Boot", category: "Programming", progress: 40 }
 ];
 
+let skills = loadSkills();
+let currentFilter = "All";
+let editingSkillId = null;
 
-// ================= LOAD SKILLS =================
+const skillList = document.getElementById("skillList");
+const searchInput = document.getElementById("searchInput");
+const filters = document.querySelectorAll(".filter");
+const modal = document.getElementById("modal");
+const openModal = document.getElementById("openModal");
+const closeModal = document.getElementById("closeModal");
+const skillForm = document.getElementById("skillForm");
+const skillName = document.getElementById("skillName");
+const skillCategory = document.getElementById("skillCategory");
+const skillProgress = document.getElementById("skillProgress");
+const progressValue = document.getElementById("progressValue");
+const skillModalTitle = document.getElementById("skillModalTitle");
+const saveSkillButton = document.getElementById("saveSkillButton");
 
-let skills = [];
+function loadSkills() {
+    const savedSkills = localStorage.getItem(storageKey);
 
-const storedSkills =
-    localStorage.getItem(skillsStorageKey);
-
-if (storedSkills) {
+    if (!savedSkills) {
+        return [...defaultSkills];
+    }
 
     try {
-        skills = JSON.parse(storedSkills);
+        const parsedSkills = JSON.parse(savedSkills);
+        return Array.isArray(parsedSkills) ? parsedSkills : [...defaultSkills];
     } catch (error) {
-
-        console.error("Invalid skills data.");
-
-        skills = [...defaultSkills];
-
-        saveSkills();
+        console.error("Invalid skills data.", error);
+        return [...defaultSkills];
     }
-
-} else {
-
-    skills = [...defaultSkills];
-
-    saveSkills();
 }
-
-
-// ================= SAVE =================
 
 function saveSkills() {
-
-    localStorage.setItem(
-        skillsStorageKey,
-        JSON.stringify(skills)
-    );
-
+    localStorage.setItem(storageKey, JSON.stringify(skills));
 }
 
-
-// ================= ELEMENTS =================
-
-const skillList =
-    document.getElementById("skillList");
-
-const totalSkills =
-    document.getElementById("totalSkills");
-
-const advancedSkills =
-    document.getElementById("advancedSkills");
-
-const learningSkills =
-    document.getElementById("learningSkills");
-
-const overallProgress =
-    document.getElementById("overallProgress");
-
-const overallNumber =
-    document.getElementById("overallNumber");
-
-const overallFill =
-    document.getElementById("overallFill");
-
-const searchInput =
-    document.getElementById("searchInput");
-
-const filters =
-    document.querySelectorAll(".filter");
-
-const modal =
-    document.getElementById("modal");
-
-const openModal =
-    document.getElementById("openModal");
-
-const closeModal =
-    document.getElementById("closeModal");
-
-const skillForm =
-    document.getElementById("skillForm");
-
-const skillName =
-    document.getElementById("skillName");
-
-const skillCategory =
-    document.getElementById("skillCategory");
-
-const skillProgress =
-    document.getElementById("skillProgress");
-
-const progressValue =
-    document.getElementById("progressValue");
-
-
-let currentFilter = "All";
-
-
-// ================= SKILL LEVEL =================
-
 function getLevel(progress) {
-
-    if (progress >= 80) {
-        return "Advanced";
-    }
-
-    if (progress >= 50) {
-        return "Intermediate";
-    }
-
+    if (progress >= 80) return "Advanced";
+    if (progress >= 50) return "Intermediate";
     return "Beginner";
 }
 
-
-// ================= SKILL ICON =================
-
 function getSkillIcon(category) {
-
-    if (category === "Programming") {
-        return "💻";
-    }
-
-    if (category === "Web Development") {
-        return "🌐";
-    }
-
-    if (category === "Database") {
-        return "🗄️";
-    }
-
-    if (category === "Tools") {
-        return "🛠️";
-    }
-
-    return "⭐";
+    const icons = {
+        Programming: "💻",
+        "Web Development": "🌐",
+        Database: "🗄️",
+        Tools: "🛠️"
+    };
+    return icons[category] || "⭐";
 }
 
-
-// ================= STATS =================
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
 
 function updateStats() {
-
     const total = skills.length;
+    const advanced = skills.filter((skill) => getLevel(Number(skill.progress)) === "Advanced").length;
+    const learning = skills.filter((skill) => Number(skill.progress) < 80).length;
+    const average = total
+        ? Math.round(skills.reduce((sum, skill) => sum + Number(skill.progress), 0) / total)
+        : 0;
 
-    const advanced =
-        skills.filter(
-            skill =>
-                getLevel(skill.progress) === "Advanced"
-        ).length;
-
-    const learning =
-        skills.filter(
-            skill =>
-                skill.progress < 80
-        ).length;
-
-    let average = 0;
-
-    if (total > 0) {
-
-        const totalProgress =
-            skills.reduce(
-                (sum, skill) =>
-                    sum + Number(skill.progress),
-                0
-            );
-
-        average =
-            Math.round(
-                totalProgress / total
-            );
-    }
-
-
-    if (totalSkills) {
-        totalSkills.textContent = total;
-    }
-
-    if (advancedSkills) {
-        advancedSkills.textContent = advanced;
-    }
-
-    if (learningSkills) {
-        learningSkills.textContent = learning;
-    }
-
-    if (overallProgress) {
-        overallProgress.textContent =
-            average + "%";
-    }
-
-    if (overallNumber) {
-        overallNumber.textContent =
-            average + "%";
-    }
-
-    if (overallFill) {
-        overallFill.style.width =
-            average + "%";
-    }
+    document.getElementById("totalSkills").textContent = total;
+    document.getElementById("advancedSkills").textContent = advanced;
+    document.getElementById("learningSkills").textContent = learning;
+    document.getElementById("overallProgress").textContent = `${average}%`;
+    document.getElementById("overallNumber").textContent = `${average}%`;
+    document.getElementById("overallFill").style.width = `${average}%`;
 }
 
-
-// ================= DISPLAY SKILLS =================
-
 function displaySkills() {
-
-    if (!skillList) {
-        return;
-    }
-
-
-    const searchTerm =
-        searchInput
-            ? searchInput.value
-                .toLowerCase()
-                .trim()
-            : "";
-
-
-    const filtered =
-        skills.filter(skill => {
-
-            const matchesSearch =
-                skill.name
-                    .toLowerCase()
-                    .includes(searchTerm);
-
-
-            const level =
-                getLevel(skill.progress);
-
-
-            const matchesFilter =
-                currentFilter === "All" ||
-                currentFilter === level;
-
-
-            return (
-                matchesSearch &&
-                matchesFilter
-            );
-
-        });
-
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const filteredSkills = skills.filter((skill) => {
+        const matchesSearch = skill.name.toLowerCase().includes(searchTerm);
+        const matchesFilter = currentFilter === "All" || getLevel(Number(skill.progress)) === currentFilter;
+        return matchesSearch && matchesFilter;
+    });
 
     skillList.innerHTML = "";
 
-
-    if (filtered.length === 0) {
-
-        skillList.innerHTML = `
-            <div class="empty">
-                No skills found.
-            </div>
-        `;
-
+    if (!filteredSkills.length) {
+        skillList.innerHTML = '<div class="empty">No skills match your search.</div>';
         return;
     }
 
-
-    filtered.forEach(skill => {
-
-        const level =
-            getLevel(skill.progress);
-
-
-        const element =
-            document.createElement("div");
-
-
-        // IMPORTANT:
-        // CSS uses .skill, not .skill-item
+    filteredSkills.forEach((skill) => {
+        const level = getLevel(Number(skill.progress));
+        const element = document.createElement("article");
         element.className = "skill";
-
-
         element.innerHTML = `
-
             <div class="skill-top">
-
                 <div class="skill-info">
-
-                    <div class="skill-icon">
-                        ${getSkillIcon(skill.category)}
-                    </div>
-
+                    <div class="skill-icon">${getSkillIcon(skill.category)}</div>
                     <div>
-
-                        <div class="skill-name">
-                            ${skill.name}
-                        </div>
-
-                        <div class="skill-category">
-                            ${skill.category}
-                        </div>
-
+                        <div class="skill-name">${escapeHtml(skill.name)}</div>
+                        <div class="skill-category">${escapeHtml(skill.category)}</div>
                     </div>
-
                 </div>
-
-
-                <div class="skill-percentage">
-                    ${skill.progress}%
-                </div>
-
+                <div class="skill-percentage">${skill.progress}%</div>
             </div>
-
-
             <div class="skill-progress">
-
-                <div
-                    class="skill-progress-fill"
-                    style="width:${skill.progress}%">
-                </div>
-
+                <div class="skill-progress-fill" style="width:${skill.progress}%"></div>
             </div>
-
-
             <div class="skill-bottom">
-
-                <span class="level ${level}">
-                    ${level}
-                </span>
-
-
+                <span class="level ${level}">${level}</span>
                 <div class="skill-actions">
-
-                    <button
-                        type="button"
-                        class="edit-btn"
-                        onclick="editSkill(${skill.id})">
-
-                        ✏️ Edit
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="delete-btn"
-                        onclick="deleteSkill(${skill.id})">
-
-                        🗑️ Delete
-
-                    </button>
-
+                    <button type="button" class="edit-btn" onclick="editSkill(${skill.id})">Edit</button>
+                    <button type="button" class="delete-btn" onclick="deleteSkill(${skill.id})">Delete</button>
                 </div>
-
             </div>
-
         `;
-
-
         skillList.appendChild(element);
-
     });
-
 }
 
-
-// ================= SEARCH =================
-
-if (searchInput) {
-
-    searchInput.addEventListener(
-        "input",
-        displaySkills
-    );
-
+function resetModal() {
+    editingSkillId = null;
+    skillForm.reset();
+    skillProgress.value = "50";
+    progressValue.textContent = "50";
+    skillModalTitle.textContent = "Add Skill";
+    saveSkillButton.textContent = "Add Skill";
 }
 
-
-// ================= FILTERS =================
-
-filters.forEach(filter => {
-
-    filter.addEventListener(
-        "click",
-        () => {
-
-            filters.forEach(item => {
-
-                item.classList.remove(
-                    "active"
-                );
-
-            });
-
-
-            filter.classList.add(
-                "active"
-            );
-
-
-            currentFilter =
-                filter.dataset.filter;
-
-
-            displaySkills();
-
-        }
-    );
-
-});
-
-
-// ================= MODAL =================
-
-if (openModal && modal) {
-
-    openModal.addEventListener(
-        "click",
-        () => {
-
-            modal.classList.add("show");
-
-            skillForm.reset();
-
-            skillProgress.value = 50;
-
-            progressValue.textContent = "50";
-
-        }
-    );
-
+function openSkillModal() {
+    resetModal();
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    skillName.focus();
 }
 
-
-if (closeModal && modal) {
-
-    closeModal.addEventListener(
-        "click",
-        () => {
-
-            modal.classList.remove("show");
-
-        }
-    );
-
+function closeSkillModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    resetModal();
 }
-
-
-if (modal) {
-
-    modal.addEventListener(
-        "click",
-        event => {
-
-            if (event.target === modal) {
-
-                modal.classList.remove("show");
-
-            }
-
-        }
-    );
-
-}
-
-
-// ================= RANGE =================
-
-if (skillProgress && progressValue) {
-
-    skillProgress.addEventListener(
-        "input",
-        () => {
-
-            progressValue.textContent =
-                skillProgress.value;
-
-        }
-    );
-
-}
-
-
-// ================= ADD SKILL =================
-
-if (skillForm) {
-
-    skillForm.addEventListener(
-        "submit",
-        event => {
-
-            event.preventDefault();
-
-
-            const name =
-                skillName.value.trim();
-
-
-            const category =
-                skillCategory.value;
-
-
-            const progress =
-                Number(
-                    skillProgress.value
-                );
-
-
-            if (!name) {
-
-                alert(
-                    "Please enter a skill name."
-                );
-
-                return;
-            }
-
-
-            const newSkill = {
-
-                id: Date.now(),
-
-                name: name,
-
-                category: category,
-
-                progress: progress
-
-            };
-
-
-            skills.push(newSkill);
-
-
-            saveSkills();
-
-
-            updateStats();
-
-
-            displaySkills();
-
-
-            skillForm.reset();
-
-
-            skillProgress.value = 50;
-
-            progressValue.textContent = "50";
-
-
-            modal.classList.remove(
-                "show"
-            );
-
-        }
-    );
-
-}
-
-
-// ================= EDIT SKILL =================
 
 function editSkill(id) {
+    const skill = skills.find((item) => item.id === id);
+    if (!skill) return;
 
-    const skill =
-        skills.find(
-            item => item.id === id
-        );
-
-
-    if (!skill) {
-        return;
-    }
-
-
-    const newProgress =
-        prompt(
-            `Enter new progress for ${skill.name} (0-100):`,
-            skill.progress
-        );
-
-
-    if (newProgress === null) {
-        return;
-    }
-
-
-    const value =
-        Number(newProgress);
-
-
-    if (
-        isNaN(value) ||
-        value < 0 ||
-        value > 100
-    ) {
-
-        alert(
-            "Please enter a number between 0 and 100."
-        );
-
-        return;
-    }
-
-
-    skill.progress = value;
-
-
-    saveSkills();
-
-    updateStats();
-
-    displaySkills();
-
+    editingSkillId = id;
+    skillName.value = skill.name;
+    skillCategory.value = skill.category;
+    skillProgress.value = skill.progress;
+    progressValue.textContent = skill.progress;
+    skillModalTitle.textContent = "Edit Skill";
+    saveSkillButton.textContent = "Save Changes";
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    skillName.focus();
 }
-
-
-// ================= DELETE SKILL =================
 
 function deleteSkill(id) {
+    const skill = skills.find((item) => item.id === id);
+    if (!skill || !confirm(`Delete "${skill.name}"?`)) return;
 
-    const skill =
-        skills.find(
-            item => item.id === id
-        );
+    skills = skills.filter((item) => item.id !== id);
+    saveSkills();
+    updateStats();
+    displaySkills();
+}
 
+openModal.addEventListener("click", openSkillModal);
+closeModal.addEventListener("click", closeSkillModal);
+modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeSkillModal();
+});
 
-    if (!skill) {
+skillProgress.addEventListener("input", () => {
+    progressValue.textContent = skillProgress.value;
+});
+
+searchInput.addEventListener("input", displaySkills);
+
+filters.forEach((filter) => {
+    filter.addEventListener("click", () => {
+        filters.forEach((item) => {
+            item.classList.remove("active");
+            item.setAttribute("aria-pressed", String(item === filter));
+        });
+        currentFilter = filter.dataset.filter;
+        displaySkills();
+    });
+});
+
+skillForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = skillName.value.trim();
+    const progress = Number(skillProgress.value);
+
+    if (!name) {
+        alert("Please enter a skill name.");
+        skillName.focus();
         return;
     }
 
-
-    const confirmed =
-        confirm(
-            `Delete "${skill.name}"?`
+    if (editingSkillId) {
+        skills = skills.map((skill) =>
+            skill.id === editingSkillId
+                ? { ...skill, name, category: skillCategory.value, progress }
+                : skill
         );
-
-
-    if (!confirmed) {
-        return;
+    } else {
+        skills.push({
+            id: Date.now(),
+            name,
+            category: skillCategory.value,
+            progress
+        });
     }
-
-
-    skills =
-        skills.filter(
-            item => item.id !== id
-        );
-
 
     saveSkills();
-
     updateStats();
-
     displaySkills();
+    closeSkillModal();
+});
 
-}
-
-
-// ================= PROFILE =================
-
-const profileName =
-    document.getElementById(
-        "profileName"
-    );
-
-const profileAvatar =
-    document.getElementById(
-        "profileAvatar"
-    );
-
-
-if (currentUser) {
-
-    if (profileName) {
-
-        profileName.textContent =
-            currentUser.name;
-
-    }
-
-
-    if (profileAvatar) {
-
-        profileAvatar.textContent =
-            currentUser.name
-                .charAt(0)
-                .toUpperCase();
-
-    }
-
-}
-
-
-// ================= INITIAL LOAD =================
+const profileName = document.getElementById("profileName");
+const profileAvatar = document.getElementById("profileAvatar");
+profileName.textContent = currentUser.name;
+profileAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
 
 updateStats();
-
 displaySkills();
-
-
-console.log(
-    "CareerTrack Skills Tracker loaded successfully!"
-);

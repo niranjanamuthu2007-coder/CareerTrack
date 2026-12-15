@@ -8,9 +8,12 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>CareerTrack - Skills Tracker</title>
+    <meta name="description" content="Track and improve your technical skills with CareerTrack.">
+    <title>Skills Tracker | CareerTrack</title>
 
     <link rel="stylesheet" href="css/skills.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/tracker-pages.css">
 
 </head>
 
@@ -26,29 +29,29 @@
 
         <nav>
 
-            <a href="dashboard.html">
+            <a href="dashboard.html" aria-label="Dashboard">
                 📊 Dashboard
             </a>
 
-            <a href="dsa.html">
+            <a href="dsa.html" aria-label="DSA Tracker">
                 🧠 DSA Tracker
             </a>
 
-            <a href="jobs.html">
+            <a href="jobs.html" aria-label="Job Tracker">
                 💼 Job Tracker
             </a>
 
-            <a href="skills.html" class="active">
+            <a href="skills.html" class="active" aria-current="page" aria-label="Skills">
                 🛠️ Skills
             </a>
 
-            <a href="study.html">
+            <a href="study.html" aria-label="Study Planner">
                 📚 Study Planner
             </a>
 
         </nav>
 
-        <a href="login.html" class="logout">
+        <a href="login.html" class="logout" aria-label="Logout">
             🚪 Logout
         </a>
 
@@ -265,10 +268,14 @@
                     </div>
 
 
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="🔎 Search skills...">
+                    <label class="search-field" for="searchInput">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Search skills..."
+                            autocomplete="off">
+                    </label>
 
                 </div>
 
@@ -278,7 +285,8 @@
                     <button
                         type="button"
                         class="filter active"
-                        data-filter="All">
+                        data-filter="All"
+                        aria-pressed="true">
 
                         All
 
@@ -288,7 +296,8 @@
                     <button
                         type="button"
                         class="filter"
-                        data-filter="Advanced">
+                        data-filter="Advanced"
+                        aria-pressed="false">
 
                         Advanced
 
@@ -298,7 +307,8 @@
                     <button
                         type="button"
                         class="filter"
-                        data-filter="Intermediate">
+                        data-filter="Intermediate"
+                        aria-pressed="false">
 
                         Intermediate
 
@@ -308,7 +318,8 @@
                     <button
                         type="button"
                         class="filter"
-                        data-filter="Beginner">
+                        data-filter="Beginner"
+                        aria-pressed="false">
 
                         Beginner
 
@@ -333,21 +344,26 @@
 
     <div
         class="modal"
-        id="modal">
+        id="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="skillModalTitle"
+        aria-hidden="true">
 
         <div class="modal-box">
 
             <button
                 type="button"
                 class="close-btn"
-                id="closeModal">
+                id="closeModal"
+                aria-label="Close skill dialog">
 
                 ×
 
             </button>
 
 
-            <h2>
+            <h2 id="skillModalTitle">
                 Add Skill
             </h2>
 
@@ -358,7 +374,7 @@
 
             <form id="skillForm">
 
-                <label>
+                <label for="skillName">
                     Skill Name
                 </label>
 
@@ -369,7 +385,7 @@
                     required>
 
 
-                <label>
+                <label for="skillCategory">
                     Category
                 </label>
 
@@ -398,7 +414,7 @@
                 </select>
 
 
-                <label>
+                <label for="skillProgress">
 
                     Progress:
                     <span id="progressValue">50</span>%
@@ -419,7 +435,8 @@
 
                 <button
                     type="submit"
-                    class="save-btn">
+                    class="save-btn"
+                    id="saveSkillButton">
 
                     Add Skill
 
@@ -436,7 +453,7 @@
          ALL SKILLS JAVASCRIPT
          ===================================================== -->
 
-    <script>
+    <script type="text/plain" id="legacy-skills-script">
 
         document.addEventListener(
             "DOMContentLoaded",
@@ -1321,6 +1338,8 @@
         );
 
     </script>
+    <script src="js/skills.js"></script>
+    <script src="js/shared-ui.js"></script>
 
 </body>
 

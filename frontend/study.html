@@ -5,9 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>CareerTrack - Study Planner</title>
+    <meta name="description" content="Plan and complete your placement preparation tasks.">
+    <title>Study Planner | CareerTrack</title>
 
     <link rel="stylesheet" href="css/study.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/tracker-pages.css">
 </head>
 
 <body>
@@ -22,29 +25,29 @@
 
         <nav>
 
-            <a href="dashboard.html">
+            <a href="dashboard.html" aria-label="Dashboard">
                 📊 <span>Dashboard</span>
             </a>
 
-            <a href="dsa.html">
+            <a href="dsa.html" aria-label="DSA Tracker">
                 🧠 <span>DSA Tracker</span>
             </a>
 
-            <a href="jobs.html">
+            <a href="jobs.html" aria-label="Job Tracker">
                 💼 <span>Job Tracker</span>
             </a>
 
-            <a href="skills.html">
+            <a href="skills.html" aria-label="Skills">
                 🛠️ <span>Skills</span>
             </a>
 
-            <a href="study.html" class="active">
+            <a href="study.html" class="active" aria-current="page" aria-label="Study Planner">
                 📚 <span>Study Planner</span>
             </a>
 
         </nav>
 
-        <a href="login.html" class="logout">
+        <a href="login.html" class="logout" aria-label="Logout">
             🚪 <span>Logout</span>
         </a>
 
@@ -278,10 +281,14 @@
                     </div>
 
 
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="🔎 Search tasks...">
+                    <label class="search-field" for="searchInput">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Search tasks..."
+                            autocomplete="off">
+                    </label>
 
                 </div>
 
@@ -292,7 +299,8 @@
 
                     <button
                         class="filter active"
-                        data-filter="All">
+                        data-filter="All"
+                        aria-pressed="true">
 
                         All
 
@@ -300,7 +308,8 @@
 
                     <button
                         class="filter"
-                        data-filter="Pending">
+                        data-filter="Pending"
+                        aria-pressed="false">
 
                         Pending
 
@@ -308,7 +317,8 @@
 
                     <button
                         class="filter"
-                        data-filter="Completed">
+                        data-filter="Completed"
+                        aria-pressed="false">
 
                         Completed
 
@@ -335,21 +345,26 @@
 
     <div
         class="modal"
-        id="modal">
+        id="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="taskModalTitle"
+        aria-hidden="true">
 
         <div class="modal-box">
 
 
             <button
                 class="close-btn"
-                id="closeModal">
+                id="closeModal"
+                aria-label="Close study task dialog">
 
                 ×
 
             </button>
 
 
-            <h2>
+            <h2 id="taskModalTitle">
                 Add Study Task
             </h2>
 
@@ -448,7 +463,8 @@
 
                 <button
                     type="submit"
-                    class="save-btn">
+                    class="save-btn"
+                    id="saveTaskButton">
 
                     Add Task
 
@@ -465,6 +481,7 @@
 
     <script src="js/user.js"></script>
     <script src="js/study.js"></script>
+    <script src="js/shared-ui.js"></script>
 
 </body>
 
